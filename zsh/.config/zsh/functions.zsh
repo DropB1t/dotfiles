@@ -197,21 +197,21 @@ update-delta() {
   command rm -f -- "$package"
 }
 
-update-fastpotify() {
+update-spotifast() {
   local command_name download_url package
 
   for command_name in wget jq flatpak; do
     (( $+commands[$command_name] )) || {
-      print -u2 "update-fastpotify: $command_name is not installed"
+      print -u2 "update-spotifast: $command_name is not installed"
       return 1
     }
   done
 
   download_url=$(command wget -qO- \
-    https://api.github.com/repos/crmne/fastpotify/releases/latest |
+    https://api.github.com/repos/crmne/spotifast/releases/latest |
     command jq -r '.assets[] | select(.name | endswith(".flatpak")) | .browser_download_url') || return
   [[ -n $download_url && $download_url != null ]] || {
-    print -u2 'update-fastpotify: could not determine the latest release'
+    print -u2 'update-spotifast: could not determine the latest release'
     return 1
   }
 
