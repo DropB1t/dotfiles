@@ -4,7 +4,6 @@ typeset -a user_paths
 user_paths=("$HOME/.local/bin")
 [[ -d "$HOME/.opencode/bin" ]] && user_paths+=("$HOME/.opencode/bin")
 [[ -d "$HOME/.cargo/bin" ]] && user_paths+=("$HOME/.cargo/bin")
-[[ -d "$HOME/.spicetify" ]] && user_paths+=("$HOME/.spicetify")
 [[ -d /opt/zig ]] && user_paths+=(/opt/zig)
 
 if [[ -d /usr/local/go ]]; then
