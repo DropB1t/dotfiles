@@ -4,6 +4,7 @@ typeset -a user_paths
 user_paths=("$HOME/.local/bin")
 [[ -d "$HOME/.opencode/bin" ]] && user_paths+=("$HOME/.opencode/bin")
 [[ -d "$HOME/.cargo/bin" ]] && user_paths+=("$HOME/.cargo/bin")
+[[ -x "$XDG_DATA_HOME/fnm/fnm" ]] && user_paths+=("$XDG_DATA_HOME/fnm")
 [[ -d /opt/zig ]] && user_paths+=(/opt/zig)
 
 if [[ -d /usr/local/go ]]; then
@@ -44,9 +45,10 @@ fi
 
 [[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
 
-export NVM_DIR="$HOME/.config/nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+if (( $+commands[fnm] )); then
+  eval "$(fnm env --use-on-cd --shell zsh)"
+  [[ -f .node-version || -f .nvmrc ]] && _fnm_autoload_hook
+fi
 
 # Machine-specific values remain untracked and may override the defaults above.
 [[ -r "$HOME/.env.zsh" ]] && source "$HOME/.env.zsh"

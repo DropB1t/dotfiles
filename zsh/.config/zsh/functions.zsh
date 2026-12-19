@@ -234,6 +234,33 @@ update-yt-dlp() {
   command chmod a+rx "$HOME/.local/bin/yt-dlp"
 }
 
+update-fnm() {
+  local command_name temp_dir
+
+  for command_name in curl unzip; do
+    (( $+commands[$command_name] )) || {
+      print -u2 "update-fnm: $command_name is not installed"
+      return 1
+    }
+  done
+
+  temp_dir=$(mktemp -d) || return
+  if ! command curl -fsSL \
+    https://github.com/Schniz/fnm/releases/latest/download/fnm-linux.zip \
+    -o "$temp_dir/fnm.zip" ||
+     ! command unzip -oq "$temp_dir/fnm.zip" -d "$temp_dir"; then
+    command rm -rf -- "$temp_dir"
+    return 1
+  fi
+
+  mkdir -p -- "$HOME/.local/bin" || {
+    command rm -rf -- "$temp_dir"
+    return 1
+  }
+  command install -m 0755 "$temp_dir/fnm" "$HOME/.local/bin/fnm"
+  command rm -rf -- "$temp_dir"
+}
+
 download_music_from_youtube() {
   local video=${1:-}
   local downloader="$HOME/.local/bin/yt-dlp"
