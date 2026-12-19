@@ -10,6 +10,7 @@ trap 'rm -rf -- "$test_root"' EXIT
 printf 'Checking Zsh syntax...\n'
 zsh -n \
 	"$repo_dir/zsh/.zshenv" \
+	"$config_dir/.zshenv" \
 	"$config_dir/.zshrc" \
 	"$config_dir"/*.zsh \
 
@@ -30,6 +31,7 @@ env -i HOME="$test_root/home" PATH="$PATH" \
 	[[ $XDG_DATA_HOME == "$HOME/.local/share" ]]
 	[[ $XDG_CACHE_HOME == "$HOME/.cache" ]]
 	[[ $ZDOTDIR == "$HOME/.config/zsh" ]]
+	[[ ${skip_global_compinit:-} == 1 ]]
 '
 
 startup_environment=(
@@ -52,6 +54,35 @@ env -i "${startup_environment[@]}" PATH="$PATH" zsh -d -i -c '
 printf 'Checking startup without optional tools or plugins...\n'
 env -i "${startup_environment[@]}" PATH="$test_root/minimal-bin" \
 	"$test_root/minimal-bin/zsh" -d -i -c exit
+
+printf 'Checking interactive startup with global rc files...\n'
+mkdir -p -- \
+	"$test_root/home/.config/zsh" \
+	"$test_root/home/.local/share/zsh" \
+	"$test_root/home/.cache/zsh"
+ln -s -- "$repo_dir/zsh/.zshenv" "$test_root/home/.zshenv"
+ln -s -- "$config_dir/.zshenv" "$config_dir/.zshrc" "$config_dir"/*.zsh \
+	"$test_root/home/.config/zsh/"
+env -i \
+	HOME="$test_root/home" \
+	ZSH_PLUGIN_DIR="$test_root/missing-plugins" \
+	ZSH_DISABLE_SSH_AGENT=1 \
+	TERM="${TERM:-xterm-256color}" \
+	PATH="$PATH" \
+	zsh -i -c '
+	[[ $ZDOTDIR == "$HOME/.config/zsh" ]]
+	[[ ! -e "$ZDOTDIR/.zcompdump" ]]
+'
+env -i \
+	HOME="$test_root/home" \
+	ZDOTDIR="$test_root/home/.config/zsh" \
+	ZSH_PLUGIN_DIR="$test_root/missing-plugins" \
+	ZSH_DISABLE_SSH_AGENT=1 \
+	TERM="${TERM:-xterm-256color}" \
+	PATH="$PATH" \
+	zsh -i -c '
+	[[ ! -e "$ZDOTDIR/.zcompdump" ]]
+'
 
 printf 'Measuring isolated interactive startup...\n'
 TIMEFORMAT='  startup: %3R seconds'

@@ -103,6 +103,18 @@ if $install_plugins; then
 		db085e4661f6aafd24e5acb5b2e17e4dd5dddf3e
 fi
 
+if [[ -d "$config_home/zsh" ]]; then
+	while IFS= read -r -d '' link; do
+		resolved="$(realpath -m -- "$link")"
+		if [[ "$resolved" == "$repo_dir/zsh/"* ]]; then
+			printf 'Removing obsolete link %s\n' "$link"
+			rm -f -- "$link"
+		fi
+	done < <(find "$config_home/zsh" -type l ! -exec test -e {} \; -print0)
+	find "$config_home/zsh" -mindepth 1 -type d -empty -delete
+	rm -f -- "$config_home/zsh/.zcompdump"
+fi
+
 printf 'Checking Stow operations...\n'
 (
 	cd -- "$repo_dir"
