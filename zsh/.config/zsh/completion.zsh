@@ -37,11 +37,14 @@ if [[ -n ${LS_COLORS:-} ]]; then
   zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 fi
 
-if (( ! _completion_refresh )) &&
+typeset -a _fresh_completion_dump=("$_completion_dump"(Nmh-24))
+if (( ! _completion_refresh && ${#_fresh_completion_dump} )) &&
    [[ -s "$_completion_dump" && "$_completion_dump" -nt "$ZDOTDIR/completion.zsh" ]]; then
   compinit -C -d "$_completion_dump"
 else
   compinit -d "$_completion_dump"
+  (( $+commands[touch] )) && command touch -- "$_completion_dump"
 fi
 
-unset _completion_cache_dir _completion_func_dir _completion_dump _completion_refresh
+unset _completion_cache_dir _completion_func_dir _completion_dump \
+  _completion_refresh _fresh_completion_dump

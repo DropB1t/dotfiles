@@ -40,10 +40,14 @@ if (( $+commands[bat] || $+commands[batcat] )); then
 fi
 
 if (( $+commands[dircolors] )); then
-  eval "$(dircolors -b 2>/dev/null)"
+  typeset _dircolors_cache="$XDG_CACHE_HOME/zsh/dircolors.zsh"
+  if [[ ! -s "$_dircolors_cache" || "$commands[dircolors]" -nt "$_dircolors_cache" ]]; then
+    [[ -d "${_dircolors_cache:h}" ]] || mkdir -p -- "${_dircolors_cache:h}"
+    dircolors -b >| "$_dircolors_cache" 2>/dev/null
+  fi
+  [[ -r "$_dircolors_cache" ]] && source "$_dircolors_cache"
+  unset _dircolors_cache
 fi
-
-[[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
 
 if (( $+commands[fnm] )); then
   eval "$(fnm env --use-on-cd --shell zsh)"
