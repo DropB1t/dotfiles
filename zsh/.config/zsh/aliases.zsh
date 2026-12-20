@@ -47,7 +47,6 @@ alias free='free -m'
 alias psmem='ps auxf | sort -nr -k 4 | head -5'
 alias pscpu='ps auxf | sort -nr -k 3 | head -5'
 
-alias dotc='cd "$HOME/dotfiles" && code .'
 alias cmus='cd "$HOME/Music" && cmus'
 alias gs='git status --short --branch'
 alias gd='git diff'
